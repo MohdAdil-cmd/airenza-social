@@ -226,13 +226,26 @@ def caption(t, kind):
             models += sorted(flash, reverse=True)
         except Exception as e:
             print("Could not list Gemini models:", e)
-        for m in dict.fromkeys(models):
+        import time
+        for attempt in range(4):  # Gemini free tier is sometimes busy (503/429), so wait and retry
+            if attempt:
+                time.sleep(20 * attempt)
+            txt = None
+            for m in list(dict.fromkeys(models))[:4]:
+                txt = try_model(base, hdr, m, prompt)
+                if txt:
+                    return txt
+    return template_caption(t)
+
+
+def try_model(base, hdr, m, prompt):
+    if True:
             try:
                 r = requests.post(f"{base}/{m}:generateContent", headers=hdr,
                                   json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=60)
                 if r.status_code != 200:
                     print("Gemini", m, r.status_code)
-                    continue
+                    return None
                 txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
                 txt = txt.replace("\u2014", ",").replace("\u2013", "-")
                 txt = re.sub(r"(?m)^\s*#\S+.*$", "", txt).strip()
@@ -241,6 +254,10 @@ def caption(t, kind):
                     return txt
             except Exception as e:
                 print("Gemini failed:", m, e)
+    return None
+
+
+def template_caption(t):
     lines = [t["hook"], "", *[f"✅ {p}" for p in t["points"]]]
     if t.get("price"):
         lines += ["", f"💰 {t['price']}"]
