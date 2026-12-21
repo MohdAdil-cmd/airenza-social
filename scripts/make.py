@@ -222,7 +222,7 @@ def caption(t, kind):
         try:  # add whatever flash models this key can use right now, newest first
             ms = requests.get(base, headers=hdr, params={"pageSize": 200}, timeout=30).json().get("models", [])
             names = [m["name"].split("/")[-1] for m in ms if "generateContent" in m.get("supportedGenerationMethods", [])]
-            flash = [n for n in names if "flash" in n and not any(b in n for b in ("image", "tts", "audio", "live", "exp", "preview", "lite"))]
+            flash = [n for n in names if "flash" in n and not any(b in n for b in ("image", "tts", "audio", "live", "exp", "preview", "lite", "omni"))]
             models += sorted(flash, reverse=True)
         except Exception as e:
             print("Could not list Gemini models:", e)
@@ -231,7 +231,7 @@ def caption(t, kind):
             if attempt:
                 time.sleep(20 * attempt)
             txt = None
-            for m in list(dict.fromkeys(models))[:4]:
+            for m in list(dict.fromkeys(models))[:5]:
                 txt = try_model(base, hdr, m, prompt)
                 if txt:
                     return txt
