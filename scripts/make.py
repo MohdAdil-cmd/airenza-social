@@ -216,19 +216,31 @@ def caption(t, kind):
         f"end with: Call or WhatsApp {PHONE} and the line 'Link in bio: airenza.in'."
     )
     if key:
-        try:
-            r = requests.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash')}:generateContent",
-                headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-                json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=60)
-            r.raise_for_status()
-            txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-            txt = txt.replace("\u2014", ",").replace("\u2013", "-")
-            txt = re.sub(r"(?m)^\s*#\S+.*$", "", txt).strip()
-            if len(txt) > 40:
-                return txt
-        except Exception as e:  # fall back to a template caption
-            print("Gemini failed:", e)
+        base = "https://generativelanguage.googleapis.com/v1beta/models"
+        hdr = {"x-goog-api-key": key, "Content-Type": "application/json"}
+        models = [m for m in [os.environ.get("GEMINI_MODEL"), "gemini-flash-latest"] if m]
+        try:  # add whatever flash models this key can use right now, newest first
+            ms = requests.get(base, headers=hdr, params={"pageSize": 200}, timeout=30).json().get("models", [])
+            names = [m["name"].split("/")[-1] for m in ms if "generateContent" in m.get("supportedGenerationMethods", [])]
+            flash = [n for n in names if "flash" in n and not any(b in n for b in ("image", "tts", "audio", "live", "exp", "preview", "lite"))]
+            models += sorted(flash, reverse=True)
+        except Exception as e:
+            print("Could not list Gemini models:", e)
+        for m in dict.fromkeys(models):
+            try:
+                r = requests.post(f"{base}/{m}:generateContent", headers=hdr,
+                                  json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=60)
+                if r.status_code != 200:
+                    print("Gemini", m, r.status_code)
+                    continue
+                txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                txt = txt.replace("\u2014", ",").replace("\u2013", "-")
+                txt = re.sub(r"(?m)^\s*#\S+.*$", "", txt).strip()
+                if len(txt) > 40:
+                    print("Caption written by", m)
+                    return txt
+            except Exception as e:
+                print("Gemini failed:", m, e)
     lines = [t["hook"], "", *[f"✅ {p}" for p in t["points"]]]
     if t.get("price"):
         lines += ["", f"💰 {t['price']}"]
