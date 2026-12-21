@@ -1,0 +1,6 @@
+{
+ "local": ["#ulwe", "#navimumbai", "#ulwenodemumbai", "#kharghar", "#panvel", "#belapur", "#nerul", "#vashi", "#dronagiri", "#uran", "#taloja", "#kamothe", "#mumbai", "#ulwecity", "#navimumbaicity"],
+ "service": ["#acrepair", "#acservice", "#acservicing", "#acrepairservice", "#acmaintenance", "#acgasfilling", "#acinstallation", "#splitac", "#windowac", "#inverterac", "#aircondition", "#airconditioner", "#acrepairnearme", "#hvac", "#coolingsolutions", "#homeservices", "#acamc"],
+ "broad": ["#summer", "#mumbaiheat", "#staycool", "#homecare", "#smallbusiness", "#localbusiness", "#tipsandtricks", "#reelsindia", "#mumbaireels", "#navimumbaireels"],
+ "brand": ["#airenza", "#airenzaaircon"]
+}
