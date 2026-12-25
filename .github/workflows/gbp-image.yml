@@ -34,6 +34,10 @@ on:
         description: "Optional photo link to use instead of AI"
         required: false
         default: ""
+      logo_b64:
+        description: "One-time: logo file as base64 (saved to assets/)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -65,6 +69,7 @@ jobs:
           WHY: ${{ github.event.inputs.why }}
           SCENE: ${{ github.event.inputs.scene }}
           PHOTO_URL: ${{ github.event.inputs.photo_url }}
+          LOGO_B64: ${{ github.event.inputs.logo_b64 }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: python scripts/gbp_image.py
@@ -73,6 +78,6 @@ jobs:
         run: |
           git config user.name "airenza-bot"
           git config user.email "bot@airenza.in"
-          git add gbp
+          git add gbp assets 2>/dev/null || git add gbp
           git commit -m "GBP image ${{ github.event.inputs.slug }}" || exit 0
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
