@@ -5,19 +5,35 @@ on:
   workflow_dispatch:
     inputs:
       title:
-        description: "Keyword headline"
+        description: "Service headline (e.g. Window AC Service)"
         required: true
-      price:
-        description: "Price line"
-        required: false
-        default: ""
       slug:
         description: "File name (no extension)"
         required: true
+      sub:
+        description: "Subtitle"
+        required: false
+        default: ""
+      price:
+        description: "Price pill"
+        required: false
+        default: ""
+      bullets:
+        description: "3 ticks, separated by |"
+        required: false
+        default: ""
+      why:
+        description: "Why our Services is best in Ulwe text"
+        required: false
+        default: ""
       scene:
         description: "Photo description for the AI image"
         required: false
         default: "An Indian AC technician servicing a split air conditioner on a wall"
+      photo_url:
+        description: "Optional photo link to use instead of AI"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -42,9 +58,13 @@ jobs:
       - name: Make image
         env:
           TITLE: ${{ github.event.inputs.title }}
-          PRICE: ${{ github.event.inputs.price }}
           SLUG: ${{ github.event.inputs.slug }}
+          SUB: ${{ github.event.inputs.sub }}
+          PRICE: ${{ github.event.inputs.price }}
+          BULLETS: ${{ github.event.inputs.bullets }}
+          WHY: ${{ github.event.inputs.why }}
           SCENE: ${{ github.event.inputs.scene }}
+          PHOTO_URL: ${{ github.event.inputs.photo_url }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: python scripts/gbp_image.py
