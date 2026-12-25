@@ -156,7 +156,12 @@ def main():
 
     # Logo card
     d.rounded_rectangle([34, 28, 300, 140], radius=18, fill=WHITE)
-    logo = get_image(os.environ.get("LOGO_URL", LOGO_URL))
+    logo_path = os.path.join(ROOT, "assets", "airenza-logo.webp")
+    if os.environ.get("LOGO_B64"):
+        os.makedirs(os.path.dirname(logo_path), exist_ok=True)
+        with open(logo_path, "wb") as fh:
+            fh.write(base64.b64decode(os.environ["LOGO_B64"]))
+    logo = get_image(logo_path) if os.path.exists(logo_path) else get_image(os.environ.get("LOGO_URL", LOGO_URL))
     if logo is not None:
         logo = logo.convert("RGBA")
         s = min(230 / logo.width, 92 / logo.height)
