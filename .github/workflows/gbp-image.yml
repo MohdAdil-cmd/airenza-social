@@ -1,0 +1,58 @@
+name: Airenza GBP post image
+
+# Started by Apps Script just before each Google Business Profile post.
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Keyword headline"
+        required: true
+      price:
+        description: "Price line"
+        required: false
+        default: ""
+      slug:
+        description: "File name (no extension)"
+        required: true
+      scene:
+        description: "Photo description for the AI image"
+        required: false
+        default: "An Indian AC technician servicing a split air conditioner on a wall"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-write
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: pip install pillow requests
+
+      - name: Make image
+        env:
+          TITLE: ${{ github.event.inputs.title }}
+          PRICE: ${{ github.event.inputs.price }}
+          SLUG: ${{ github.event.inputs.slug }}
+          SCENE: ${{ github.event.inputs.scene }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: python scripts/gbp_image.py
+
+      - name: Save to repo
+        run: |
+          git config user.name "airenza-bot"
+          git config user.email "bot@airenza.in"
+          git add gbp
+          git commit -m "GBP image ${{ github.event.inputs.slug }}" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
