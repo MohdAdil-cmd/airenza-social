@@ -56,7 +56,8 @@ def ai_photo(scene):
     if not acc or not tok:
         return None
     prompt = (scene + ". Realistic professional photograph, Indian apartment in Navi Mumbai, natural daylight, "
-              "technician in navy blue uniform, sharp focus, no text, no letters, no logos, no watermark.")
+              "technician in navy blue uniform, sharp focus. The AC or appliance is plain white and completely unbranded. "
+              "No text, no letters, no numbers, no brand names, no logos, no watermark.")
     url = f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
     for _ in range(3):
         try:
